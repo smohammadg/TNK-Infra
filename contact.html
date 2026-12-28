@@ -199,7 +199,8 @@
                 </button>
                 <span class="font-body text-body-md text-light-on-surface-variant">Response within 1 business day</span>
               </div>
-            </form>
+            <input type="text" id="company-website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">
+</form>
           </div>
         </div>
       </div>
@@ -207,7 +208,7 @@
   </main>
 
   <!-- Shared Footer -->
-  <footer class="border-t border-light-outline-variant bg-light-surface-container-low py-section text-light-on-surface-variant">
+  <footer class="border-t border-light-outline-variant bg-light-surface-container-low site-footer text-light-on-surface-variant">
     <div class="mx-auto grid max-w-7xl grid-cols-1 gap-gutter-xl px-gutter-lg lg:px-page-margin md:grid-cols-4">
       <div class="md:col-span-2">
         <span class="font-headline text-title-lg text-light-on-surface">TNK INFRANOVA</span>
@@ -216,7 +217,7 @@
         </p>
       </div>
       <div>
-        <h3 class="font-label text-label-md text-light-on-surface uppercase">Navigation</h3>
+        <h3 class="font-label text-label-md text-light-on-surface uppercase footer-title">Navigation</h3>
         <ul class="mt-gutter-md space-y-2 font-body text-body-md">
           <li><a href="index.html" class="hover:text-light-on-surface hover:underline">Home</a></li>
           <li><a href="services.html" class="hover:text-light-on-surface hover:underline">Services</a></li>
@@ -225,7 +226,7 @@
         </ul>
       </div>
       <div>
-        <h3 class="font-label text-label-md text-light-on-surface uppercase">Direct Contact</h3>
+        <h3 class="font-label text-label-md text-light-on-surface uppercase footer-title">Direct Contact</h3>
         <ul class="mt-gutter-md space-y-2 font-body text-body-md">
           <li><a href="mailto:info@tnkinfranova.com" class="hover:text-light-on-surface hover:underline">info@tnkinfranova.com</a></li>
           <li><a href="tel:+919885041151" class="hover:text-light-on-surface hover:underline">+91 98850 41151</a></li>
@@ -269,9 +270,35 @@
             statusBox.textContent = 'Please complete all required fields (Name, Email, Phone, and Project Details).';
             return;
           }
-          statusBox.classList.add('bg-light-success', 'text-light-on-success');
-          statusBox.textContent = 'Thank you, ' + name + '. Your project inquiry has been received.';
-          form.reset();
+          const button = form.querySelector('button[type="submit"]');
+const show = (ok, text) => {
+  statusBox.classList.remove('bg-light-error', 'text-light-on-error', 'bg-light-success', 'text-light-on-success');
+  statusBox.classList.add(ok ? 'bg-light-success' : 'bg-light-error', ok ? 'text-light-on-success' : 'text-light-on-error');
+  statusBox.textContent = text;
+};
+if (!document.getElementById('email').checkValidity()) { show(false, 'Please enter a valid email address.'); return; }
+const service = document.getElementById('service');
+button.disabled = true;
+show(true, 'Sending your inquiry...');
+fetch('https://formsubmit.co/ajax/info@tnkinfranova.com', {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+  body: JSON.stringify({
+    name: name, email: email, phone: phone,
+    service: service.value ? service.options[service.selectedIndex].text : 'Not selected',
+    message: message,
+    _subject: 'Website inquiry from ' + name,
+    _honey: document.getElementById('company-website').value
+  })
+})
+.then((r) => r.json())
+.then((d) => {
+  if (String(d.success) !== 'true') throw new Error(d.message);
+  show(true, 'Thank you, ' + name + '. Your project inquiry has been sent.');
+  form.reset();
+})
+.catch(() => show(false, 'Sorry, your inquiry was not sent. Please email info@tnkinfranova.com or call +91 98850 41151.'))
+.finally(() => { button.disabled = false; });
         });
       }
     })();

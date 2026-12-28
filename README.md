@@ -43,6 +43,6 @@ Upload all the HTML files, `styles.css` and the `images` folder to your web host
 - Email: info@tnkinfranova.com
 - Address: 3-68-B, 3rd Ward, Nagayalanka (P.O) & (M.D), Krishna (D.T), Andhra Pradesh - 521120
 
-## Known limitation
+## Contact form
 
-The contact form does not send inquiries yet. It checks the fields and shows a success message, but the data is not sent or saved. Connect it to a form service or server before relying on it.
+The form emails inquiries to info@tnkinfranova.com through FormSubmit (formsubmit.co). The first submission from the live site triggers an activation email to that address; click the link in it once, then submit again to test.
